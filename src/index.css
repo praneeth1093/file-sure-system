@@ -1,0 +1,171 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+/* =========================================
+   FILESURE DESIGN SYSTEM
+========================================= */
+
+:root {
+  /* Brand Colors */
+  --yellow-light: #FFF9DB;
+  --yellow-soft: #FFF3B0;
+  --yellow-accent: #E6C84A;
+  --yellow-hover: #F0D76C;
+
+  /* Base Colors */
+  --white: #FFFFFF;
+  --background: #FFFDF5;
+
+  /* Typography */
+  --text-primary: #292719;
+  --text-secondary: #77715D;
+
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(230, 200, 74, 0.25);
+
+  /* Shadows */
+  --shadow-soft: 0 8px 30px rgba(130, 110, 35, 0.08);
+  --shadow-hover: 0 16px 40px rgba(130, 110, 35, 0.16);
+}
+
+/* =========================================
+   BASE STYLES
+========================================= */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--background);
+  color: var(--text-primary);
+  min-width: 320px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* =========================================
+   GLASSMORPHISM PANELS
+========================================= */
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(230, 200, 74, 0.2);
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(230, 200, 74, 0.45);
+}
+
+/* =========================================
+   YELLOW GLOW EFFECT
+========================================= */
+
+.yellow-glow {
+  box-shadow: 0 0 20px rgba(230, 200, 74, 0.25);
+  transition: all 0.3s ease;
+}
+
+.yellow-glow:hover {
+  box-shadow: 0 0 28px rgba(230, 200, 74, 0.45);
+}
+
+/* =========================================
+   GLASS BUTTON
+========================================= */
+
+.glass-button {
+  background: var(--yellow-accent);
+  color: var(--text-primary);
+  border: 1px solid rgba(230, 200, 74, 0.5);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.glass-button:hover {
+  background: var(--yellow-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(230, 200, 74, 0.25);
+}
+
+/* =========================================
+   INTERACTIVE ELEMENTS
+========================================= */
+
+button {
+  cursor: pointer;
+}
+
+/* =========================================
+   TEXT SELECTION
+========================================= */
+
+::selection {
+  background: var(--yellow-soft);
+  color: var(--text-primary);
+}
+
+/* =========================================
+   CUSTOM SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--yellow-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E6D58A;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--yellow-accent);
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
