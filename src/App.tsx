@@ -98,7 +98,8 @@ function App() {
       <Navbar />
 
       <main>
-        <Hero />
+        {/* Hero Search Connected to Main Search */}
+        <Hero onSearch={setQuery} />
 
         {!loading && !error && (
           <AnalyticsDashboard companies={companies} />
