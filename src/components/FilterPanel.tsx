@@ -1,28 +1,56 @@
 
-import { MapPin, Activity, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import {
+  MapPin,
+  Activity,
+  RotateCcw,
+  SlidersHorizontal,
+  CalendarDays,
+} from 'lucide-react';
 
 interface FilterPanelProps {
   states: string[];
   statuses: string[];
-  selectedState: string;
-  selectedStatus: string;
-  onStateChange: (value: string) => void;
-  onStatusChange: (value: string) => void;
+  years: string[];
+  selectedStates: string[];
+  selectedStatuses: string[];
+  selectedYear: string;
+  onStateChange: (value: string[]) => void;
+  onStatusChange: (value: string[]) => void;
+  onYearChange: (value: string) => void;
 }
 
 function FilterPanel({
   states,
   statuses,
-  selectedState,
-  selectedStatus,
+  years,
+  selectedStates,
+  selectedStatuses,
+  selectedYear,
   onStateChange,
   onStatusChange,
+  onYearChange,
 }: FilterPanelProps) {
-  const hasFilters = selectedState !== '' || selectedStatus !== '';
+  const hasFilters =
+    selectedStates.length > 0 ||
+    selectedStatuses.length > 0 ||
+    selectedYear !== 'All';
+
+  const toggleValue = (
+    current: string[],
+    value: string,
+    callback: (value: string[]) => void
+  ) => {
+    callback(
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value]
+    );
+  };
 
   const clearFilters = () => {
-    onStateChange('');
-    onStatusChange('');
+    onStateChange([]);
+    onStatusChange([]);
+    onYearChange('All');
   };
 
   return (
@@ -35,10 +63,10 @@ function FilterPanel({
 
           <div>
             <h3 className="text-sm font-bold text-[#292719]">
-              Refine your search
+              Advanced Filters
             </h3>
             <p className="mt-1 text-xs text-[#8B8267]">
-              Filter companies by location and status
+              Refine companies by location, status and incorporation year
             </p>
           </div>
         </div>
@@ -54,69 +82,119 @@ function FilterPanel({
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-3">
         {/* State Filter */}
         <div>
-          <label
-            htmlFor="state-filter"
-            className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B8267]"
-          >
+          <label className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B8267]">
             <MapPin size={15} className="text-[#B39727]" />
             State / Location
           </label>
 
-          <select
-            id="state-filter"
-            value={selectedState}
-            onChange={(event) => onStateChange(event.target.value)}
-            className="w-full appearance-none rounded-xl border border-[#E6C84A]/30 bg-white/80 px-4 py-3 text-sm font-medium text-[#292719] outline-none transition-all duration-300 hover:border-[#E6C84A] focus:border-[#D6B632] focus:ring-4 focus:ring-[#E6C84A]/15"
-          >
-            <option value="">All States</option>
+          <div className="max-h-48 space-y-2 overflow-y-auto rounded-xl border border-[#E6C84A]/30 bg-white/70 p-3">
             {states.map((state) => (
-              <option key={state} value={state}>
+              <label
+                key={state}
+                className="flex cursor-pointer items-center gap-2 rounded-lg p-1.5 text-sm text-[#514B38] transition-colors hover:bg-[#FFF9DB]"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedStates.includes(state)}
+                  onChange={() =>
+                    toggleValue(selectedStates, state, onStateChange)
+                  }
+                  className="h-4 w-4 accent-[#C6A52B]"
+                />
                 {state}
-              </option>
+              </label>
             ))}
-          </select>
+
+            {states.length === 0 && (
+              <p className="text-xs text-[#8B8267]">No states available.</p>
+            )}
+          </div>
         </div>
 
         {/* Status Filter */}
         <div>
-          <label
-            htmlFor="status-filter"
-            className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B8267]"
-          >
+          <label className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B8267]">
             <Activity size={15} className="text-[#B39727]" />
             Company Status
           </label>
 
-          <select
-            id="status-filter"
-            value={selectedStatus}
-            onChange={(event) => onStatusChange(event.target.value)}
-            className="w-full appearance-none rounded-xl border border-[#E6C84A]/30 bg-white/80 px-4 py-3 text-sm font-medium text-[#292719] outline-none transition-all duration-300 hover:border-[#E6C84A] focus:border-[#D6B632] focus:ring-4 focus:ring-[#E6C84A]/15"
-          >
-            <option value="">All Statuses</option>
+          <div className="space-y-2 rounded-xl border border-[#E6C84A]/30 bg-white/70 p-3">
             {statuses.map((status) => (
-              <option key={status} value={status}>
+              <label
+                key={status}
+                className="flex cursor-pointer items-center gap-2 rounded-lg p-1.5 text-sm text-[#514B38] transition-colors hover:bg-[#FFF9DB]"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedStatuses.includes(status)}
+                  onChange={() =>
+                    toggleValue(selectedStatuses, status, onStatusChange)
+                  }
+                  className="h-4 w-4 accent-[#C6A52B]"
+                />
                 {status}
+              </label>
+            ))}
+
+            {statuses.length === 0 && (
+              <p className="text-xs text-[#8B8267]">No statuses available.</p>
+            )}
+          </div>
+        </div>
+
+        {/* Incorporation Year */}
+        <div>
+          <label
+            htmlFor="year-filter"
+            className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B8267]"
+          >
+            <CalendarDays size={15} className="text-[#B39727]" />
+            Incorporation Year
+          </label>
+
+          <select
+            id="year-filter"
+            value={selectedYear}
+            onChange={(event) => onYearChange(event.target.value)}
+            className="w-full rounded-xl border border-[#E6C84A]/30 bg-white/80 px-4 py-3 text-sm font-medium text-[#292719] outline-none transition-all duration-300 hover:border-[#E6C84A] focus:border-[#D6B632] focus:ring-4 focus:ring-[#E6C84A]/15"
+          >
+            <option value="All">All Years</option>
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
               </option>
             ))}
           </select>
         </div>
       </div>
 
+      {/* Selected Filters */}
       {hasFilters && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {selectedState && (
-            <span className="rounded-full border border-[#E6C84A]/30 bg-[#FFF9DB] px-3 py-1.5 text-xs font-semibold text-[#8A7425]">
-              State: {selectedState}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {selectedStates.map((state) => (
+            <span
+              key={state}
+              className="rounded-full border border-[#E6C84A]/30 bg-[#FFF9DB] px-3 py-1.5 text-xs font-semibold text-[#8A7425]"
+            >
+              State: {state}
             </span>
-          )}
+          ))}
 
-          {selectedStatus && (
+          {selectedStatuses.map((status) => (
+            <span
+              key={status}
+              className="rounded-full border border-[#E6C84A]/30 bg-[#FFF9DB] px-3 py-1.5 text-xs font-semibold text-[#8A7425]"
+            >
+              Status: {status}
+            </span>
+          ))}
+
+          {selectedYear !== 'All' && (
             <span className="rounded-full border border-[#E6C84A]/30 bg-[#FFF9DB] px-3 py-1.5 text-xs font-semibold text-[#8A7425]">
-              Status: {selectedStatus}
+              Year: {selectedYear}
             </span>
           )}
         </div>

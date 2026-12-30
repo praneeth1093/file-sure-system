@@ -16,8 +16,9 @@ export interface Company {
 }
 
 export interface CompanyFilters {
-  state: string;
-  status: string;
+  states: string[];
+  statuses: string[];
+  incorporationYear: string;
 }
 
 export type SortOption =

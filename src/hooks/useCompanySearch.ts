@@ -12,10 +12,13 @@ import {
 
 export function useCompanySearch(companies: Company[]) {
   const [query, setQuery] = useState('');
+
   const [filters, setFilters] = useState<CompanyFilters>({
-    state: 'All',
-    status: 'All',
+    states: [],
+    statuses: [],
+    incorporationYear: 'All',
   });
+
   const [sortBy, setSortBy] = useState<SortOption>('name-asc');
 
   const fuse = useMemo(
@@ -30,12 +33,20 @@ export function useCompanySearch(companies: Company[]) {
 
     const filteredResults = searchResults.filter((company) => {
       const matchesState =
-        filters.state === 'All' || company.state === filters.state;
+        filters.states.length === 0 ||
+        filters.states.includes(company.state);
 
       const matchesStatus =
-        filters.status === 'All' || company.status === filters.status;
+        filters.statuses.length === 0 ||
+        filters.statuses.includes(company.status);
 
-      return matchesState && matchesStatus;
+      const companyYear = company.incorporated?.slice(0, 4);
+
+      const matchesYear =
+        filters.incorporationYear === 'All' ||
+        companyYear === filters.incorporationYear;
+
+      return matchesState && matchesStatus && matchesYear;
     });
 
     return [...filteredResults].sort((a, b) => {
@@ -63,31 +74,52 @@ export function useCompanySearch(companies: Company[]) {
   }, [companies, fuse, query, filters, sortBy]);
 
   const states = useMemo(
-    () => ['All', ...new Set(companies.map((company) => company.state).filter(Boolean))].sort(
-      (a, b) => (a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b))
-    ),
+    () =>
+      [...new Set(companies.map((company) => company.state).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b)),
     [companies]
   );
 
   const statuses = useMemo(
-    () => ['All', ...new Set(companies.map((company) => company.status).filter(Boolean))].sort(
-      (a, b) => (a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b))
-    ),
+    () =>
+      [...new Set(companies.map((company) => company.status).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b)),
     [companies]
   );
 
-  const updateFilter = (key: keyof CompanyFilters, value: string) => {
+  const years = useMemo(
+    () =>
+      [...new Set(
+        companies
+          .map((company) => company.incorporated?.slice(0, 4))
+          .filter((year): year is string => Boolean(year))
+      )].sort((a, b) => b.localeCompare(a)),
+    [companies]
+  );
+
+  const updateFilter = (
+    key: 'states' | 'statuses',
+    value: string[]
+  ) => {
     setFilters((previous) => ({
       ...previous,
       [key]: value,
     }));
   };
 
+  const updateIncorporationYear = (value: string) => {
+    setFilters((previous) => ({
+      ...previous,
+      incorporationYear: value,
+    }));
+  };
+
   const clearFilters = () => {
     setQuery('');
     setFilters({
-      state: 'All',
-      status: 'All',
+      states: [],
+      statuses: [],
+      incorporationYear: 'All',
     });
     setSortBy('name-asc');
   };
@@ -97,11 +129,13 @@ export function useCompanySearch(companies: Company[]) {
     setQuery,
     filters,
     updateFilter,
+    updateIncorporationYear,
     sortBy,
     setSortBy,
     results,
     states,
     statuses,
+    years,
     resultCount: results.length,
     clearFilters,
   };

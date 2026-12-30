@@ -9,9 +9,11 @@ import {
 
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import AnalyticsDashboard from './components/AnalyticsDashboard';
 import SearchBar from './components/SearchBar';
 import FilterPanel from './components/FilterPanel';
 import CompanyList from './components/CompanyList';
+import CompanyDetailsModal from './components/CompanyDetailsModal';
 import SearchSuggestions from './components/SearchSuggestions';
 import EmptyState from './components/EmptyState';
 import LoadingState from './components/LoadingState';
@@ -25,6 +27,8 @@ function App() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedCompany, setSelectedCompany] =
+    useState<Company | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -66,11 +70,13 @@ function App() {
     setQuery,
     filters,
     updateFilter,
+    updateIncorporationYear,
     sortBy,
     setSortBy,
     results,
     states,
     statuses,
+    years,
     resultCount,
     clearFilters,
   } = useCompanySearch(companies);
@@ -79,16 +85,25 @@ function App() {
     clearFilters();
   };
 
+  const handleCompanyClick = (company: Company) => {
+    setSelectedCompany(company);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedCompany(null);
+  };
+
   return (
     <div className="min-h-screen overflow-hidden bg-[#FFFDF5] text-[#292719]">
-
       <Navbar />
 
       <main>
-        {/* Hero Section */}
         <Hero />
 
-        {/* Search Section */}
+        {!loading && !error && (
+          <AnalyticsDashboard companies={companies} />
+        )}
+
         <section
           id="search"
           className="relative scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24"
@@ -96,8 +111,6 @@ function App() {
           <div className="pointer-events-none absolute left-0 top-20 h-72 w-72 rounded-full bg-[#FFF3B0]/30 blur-3xl" />
 
           <div className="relative mx-auto max-w-7xl">
-
-            {/* Section Heading */}
             <div className="mb-10 text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#E6C84A]/30 bg-white/70 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#A68A1D]">
                 <Database size={14} />
@@ -115,10 +128,8 @@ function App() {
               </p>
             </div>
 
-            {/* Loading */}
             {loading && <LoadingState />}
 
-            {/* Error */}
             {!loading && error && (
               <div className="glass-panel mx-auto max-w-2xl rounded-2xl p-8 text-center">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF0D9] text-[#A66B20]">
@@ -144,10 +155,8 @@ function App() {
               </div>
             )}
 
-            {/* Main Search Interface */}
             {!loading && !error && (
               <div className="space-y-7">
-
                 <SearchBar
                   query={query}
                   onQueryChange={setQuery}
@@ -158,21 +167,22 @@ function App() {
                   <SearchSuggestions onSelect={setQuery} />
                 )}
 
-                {/* Filters */}
                 <FilterPanel
                   states={states}
                   statuses={statuses}
-                  selectedState={filters.state}
-                  selectedStatus={filters.status}
+                  years={years}
+                  selectedStates={filters.states}
+                  selectedStatuses={filters.statuses}
+                  selectedYear={filters.incorporationYear}
                   onStateChange={(value) =>
-                    updateFilter('state', value)
+                    updateFilter('states', value)
                   }
                   onStatusChange={(value) =>
-                    updateFilter('status', value)
+                    updateFilter('statuses', value)
                   }
+                  onYearChange={updateIncorporationYear}
                 />
 
-                {/* Sorting */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <h3 className="text-sm font-bold text-[#292719]">
@@ -211,12 +221,13 @@ function App() {
                   </div>
                 </div>
 
-                {/* Results or Empty State */}
                 {results.length > 0 ? (
                   <CompanyList
                     companies={results}
                     totalCompanies={companies.length}
                     isSearching={false}
+                    searchQuery={query}
+                    onCompanyClick={handleCompanyClick}
                   />
                 ) : (
                   <EmptyState
@@ -224,7 +235,6 @@ function App() {
                     onClear={handleClear}
                   />
                 )}
-
               </div>
             )}
           </div>
@@ -233,6 +243,12 @@ function App() {
 
       <Footer />
 
+      {selectedCompany && (
+        <CompanyDetailsModal
+          company={selectedCompany}
+          onClose={handleCloseModal}
+        />
+      )}
     </div>
   );
 }

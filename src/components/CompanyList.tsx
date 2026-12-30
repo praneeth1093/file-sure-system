@@ -7,23 +7,26 @@ interface CompanyListProps {
   companies: Company[];
   totalCompanies: number;
   isSearching: boolean;
+  searchQuery: string;
+  onCompanyClick: (company: Company) => void;
 }
 
 function CompanyList({
   companies,
   totalCompanies,
   isSearching,
+  searchQuery,
+  onCompanyClick,
 }: CompanyListProps) {
   return (
     <section className="w-full">
-
-      {/* Results Heading */}
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="mb-2 flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF3B0] text-[#A68A1D]">
               <Building2 size={17} />
             </div>
+
             <span className="text-xs font-bold uppercase tracking-[2px] text-[#A68A1D]">
               Company Directory
             </span>
@@ -40,6 +43,7 @@ function CompanyList({
 
         <div className="flex items-center gap-2 self-start rounded-xl border border-[#E6C84A]/25 bg-white/70 px-4 py-3 shadow-sm sm:self-auto">
           <Sparkles size={16} className="text-[#B39727]" />
+
           <span className="text-xs font-semibold text-[#77715D]">
             Showing{' '}
             <span className="font-extrabold text-[#292719]">
@@ -53,7 +57,6 @@ function CompanyList({
         </div>
       </div>
 
-      {/* Loading Indicator */}
       {isSearching && (
         <div className="mb-5 flex items-center gap-2 text-xs font-medium text-[#A68A1D]">
           <Search size={14} className="animate-pulse" />
@@ -61,18 +64,18 @@ function CompanyList({
         </div>
       )}
 
-      {/* Company Grid */}
       {companies.length > 0 && (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {companies.map((company) => (
             <CompanyCard
               key={company.company_number}
               company={company}
+              searchQuery={searchQuery}
+              onClick={onCompanyClick}
             />
           ))}
         </div>
       )}
-
     </section>
   );
 }
